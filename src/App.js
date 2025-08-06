@@ -1,24 +1,46 @@
-import logo from './logo.svg';
-import './App.css';
+import React from 'react';
+import { ReactKeycloakProvider } from '@react-keycloak/web';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import keycloak, { initOptions } from './keycloak';
+import HomePage from './pages/HomePage';
+import ProtectedPage from './pages/ProtectedPage';
+import Navigation from './components/Navigation';
+import PrivateRoute from './components/PrivateRoute';
+
+// Event logger for debugging
+const eventLogger = (event, error) => {
+  console.log('Keycloak Event:', event, error);
+};
+
+// Token logger for debugging
+const tokenLogger = (tokens) => {
+  console.log('Keycloak Tokens Updated:', tokens);
+};
 
 function App() {
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
+    <ReactKeycloakProvider
+      authClient={keycloak}
+      initOptions={initOptions}
+      onEvent={eventLogger}
+      onTokens={tokenLogger}
+      LoadingComponent={<div>Initializing authentication...</div>}
+    >
+      <BrowserRouter>
+        <Navigation />
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route
+            path="/protected"
+            element={
+              <PrivateRoute>
+                <ProtectedPage />
+              </PrivateRoute>
+            }
+          />
+        </Routes>
+      </BrowserRouter>
+    </ReactKeycloakProvider>
   );
 }
 
